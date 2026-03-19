@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1A1714">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rituals">
+  <title>Rituals</title>
+  <style>
+    :root {
+      --bg: #EDEAE3;
+      --card: #F9F6F1;
+      --card-border: rgba(28, 23, 18, 0.07);
+      --dark: #1A1714;
+      --text: #2C2820;
+      --muted: #8C8279;
+      --faint: #C8C3BB;
+      --copper: #BE7848;
+      --copper-bg: #EDD9C5;
+      --sage: #5F8368;
+      --sage-bg: #CDE0D2;
+      --shadow: 0 2px 16px rgba(28,23,18,0.07), 0 1px 3px rgba(28,23,18,0.04);
+      --r: 18px;
+      --r-sm: 12px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+      min-height: 100svh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .app {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 0 18px 120px;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      padding: 52px 4px 28px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .date-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--copper);
+    }
+
+    .title {
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--dark);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .greeting {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    /* ── LARRY JUNE QUOTE ── */
+    .lj-card {
+      background: var(--dark);
+      border-radius: var(--r);
+      padding: 26px 24px 22px;
+      margin-top: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .lj-card::before {
+      content: '\201C';
+      position: absolute;
+      top: -10px;
+      left: 16px;
+      font-size: 96px;
+      line-height: 1;
+      color: rgba(255,255,255,0.06);
+      font-family: Georgia, serif;
+      pointer-events: none;
+    }
+
+    .lj-quote {
+      font-size: 16px;
+      line-height: 1.55;
+      color: rgba(255,252,248,0.92);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .lj-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    .lj-attr {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--copper);
+    }
+
+    .lj-song {
+      font-size: 11px;
+      color: rgba(255,252,248,0.3);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── PROGRESS RING ── */
+    .ring-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 28px 0 24px;
+      position: relative;
+    }
+
+    .ring-svg { transform: rotate(-90deg); }
+
+    .ring-track { fill: none; stroke: var(--card-border); stroke-width: 5; }
+
+    .ring-fill {
+      fill: none;
+      stroke: var(--copper);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .ring-pct {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .ring-label {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    /* ── STATS ROW ── */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: var(--r-sm);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--card-border);
+    }
+
+    .stat-val {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--dark);
+      line-height: 1;
+    }
+
+    .stat-lbl {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 5px;
+    }
+
+    /* ── COMPLETE BANNER ── */
+    .banner {
+      background: var(--sage);
+      border-radius: var(--r);
+      padding: 26px 22px;
+      text-align: center;
+      margin-bottom: 18px;
+      color: white;
+      display: none;
+    }
+
+    .banner.show {
+      display: block;
+      animation: rise 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .banner-icon { font-size: 32px; margin-bottom: 6px; }
+    .banner-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 3px; }
+    .banner-sub { font-size: 13px; opacity: 0.8; }
+
+    /* ── GROUPS ── */
+    .group { margin-bottom: 18px; }
+
+    .group-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+      padding-left: 2px;
+    }
+
+    .group-card {
+      background: var(--card);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+
+    /* ── RITUAL ITEM ── */
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 15px 18px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--card-border);
+      transition: background 0.12s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+    }
+
+    .item:last-child { border-bottom: none; }
+    .item:active { background: rgba(28,23,18,0.03); }
+
+    .item-icon {
+      font-size: 19px;
+      width: 26px;
+      text-align: center;
+      flex-shrink: 0;
+      line-height: 1;
+      transition: transform 0.2s;
+    }
+
+    .item.done .item-icon {
+      filter: grayscale(1);
+      opacity: 0.5;
+    }
+
+    .item-info { flex: 1; min-width: 0; }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      transition: color 0.2s;
+    }
+
+    .item-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+      letter-spacing: -0.005em;
+    }
+
+    .item.done .item-name {
+      color: var(--muted);
+      text-decoration: line-through;
+      text-decoration-color: var(--faint);
+    }
+
+    /* ── CHECKBOX ── */
+    .check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid var(--faint);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: transparent;
+    }
+
+    .check svg {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.2s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .item.done .check {
+      background: var(--sage);
+      border-color: var(--sage);
+      box-shadow: 0 2px 8px rgba(95,131,104,0.35);
+    }
+
+    .item.done .check svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Water = rounded square */
+    .item.water .check {
+      border-radius: 8px;
+    }
+
+    /* ── NOTIFICATIONS ── */
+    .notif-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--r-sm);
+      padding: 15px 18px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      margin-top: 10px;
+      transition: background 0.12s;
+      text-align: left;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .notif-btn:active { background: rgba(28,23,18,0.03); }
+
+    .notif-icon { font-size: 17px; flex-shrink: 0; }
+    .notif-body { flex: 1; min-width: 0; }
+    .notif-title { font-size: 14px; font-weight: 500; color: var(--text); }
+    .notif-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .notif-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 20px;
+      background: var(--copper-bg);
+      color: var(--copper);
+      flex-shrink: 0;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 11px;
+      color: var(--faint);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .item.pop .check {
+      animation: pop 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="date-chip">
+      <span class="date-dot"></span>
+      <span id="dateLabel"></span>
+    </div>
+    <h1 class="title">Rituals</h1>
+    <p class="greeting" id="greeting">Your daily wellness practice</p>
+  </header>
+
+  <!-- LARRY JUNE QUOTE -->
+  <div class="lj-card">
+    <p class="lj-quote" id="ljQuote"></p>
+    <div class="lj-footer">
+      <span class="lj-attr">Larry June</span>
+      <span class="lj-song" id="ljSong"></span>
+    </div>
+  </div>
+
+  <!-- COMPLETION BANNER -->
+  <div class="banner" id="banner">
+    <div class="banner-icon">🌿</div>
+    <div class="banner-title">You did it.</div>
+    <div class="banner-sub">Every ritual complete. Rest well tonight.</div>
+  </div>
+
+  <!-- PROGRESS RING -->
+  <div class="ring-wrap">
+    <svg class="ring-svg" width="154" height="154" viewBox="0 0 154 154">
+      <circle class="ring-track" cx="77" cy="77" r="66"/>
+      <circle class="ring-fill" id="ringFill" cx="77" cy="77" r="66"
+        stroke-dasharray="414.69" stroke-dashoffset="414.69"/>
+    </svg>
+    <div class="ring-center">
+      <div class="ring-pct" id="ringPct">0%</div>
+      <div class="ring-label">Today</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val" id="streakVal">—</div>
+      <div class="stat-lbl">Day Streak</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="bestVal">—</div>
+      <div class="stat-lbl">Best Streak</div>
+    </div>
+  </div>
+
+  <!-- RITUAL GROUPS (JS-rendered) -->
+  <div id="groups"></div>
+
+  <!-- NOTIFICATIONS -->
+  <button class="notif-btn" id="notifBtn" onclick="requestNotifs()">
+    <span class="notif-icon">🔔</span>
+    <div class="notif-body">
+      <div class="notif-title">Daily Reminders</div>
+      <div class="notif-sub" id="notifSub">Enable to get nudged throughout the day</div>
+    </div>
+    <span class="notif-badge" id="notifBadge">Enable</span>
+  </button>
+
+  <p class="footer">Resets at midnight · Tap to track</p>
+</div>
+
+<script>
+// ─── LARRY JUNE QUOTES ────────────────────────────────────────────────────────
+const LJ_QUOTES = [
+  { q: "All I do is eat at Whole Foods, mack b*tches / Make sure my Rolex iced out.", s: "So Organic" },
+  { q: "Vitamix blenders and sh*t... I want everybody to stay healthy.", s: "Green Juice in Dallas" },
+  { q: "Organic watermelon juice... no reception, I just count up.", s: "Organic Watermelon Juice" },
+  { q: "Drinkin' alkaline water, mindin' my business.", s: "Smoothies in 1991" },
+  { q: "I'm riding my bike... I'm in Hawaii chilling and surfing.", s: "24K Organic" },
+  { q: "Consistent with the workouts, now I'm seeing results.", s: "30 Day Run" },
+  { q: "It's six in the morning and the b*tch still walking.", s: "So Organic" },
+  { q: "Let's get a few things done today, even if it's small. Small numbers add up.", s: "Small Moves" },
+  { q: "Invest in yourself but still have a lil' fun / And make sure your outcome always income.", s: "Appreciate It All" },
+  { q: "Take chances, only f*ck with the people that really love you.", s: "Grand Nash Chronicles" },
+  { q: "Understand everybody not with you for real, put in that work and make time for ya kids.", s: "I'm Him" },
+  { q: "Man, keep going. Drink some water. Stretch. Do some pushups. Don't let 'em stress you out.", s: "Cruise USA" },
+  { q: "Stayin' healthy on a punk b*tch, that's the only way.", s: "Healthy ft. Jazz Cartier" },
+  { q: "I'm in Cleveland, getting sucked by a vegan.", s: "So Organic" },
+];
+
+function initQuote() {
+  const start = new Date(new Date().getFullYear(), 0, 0);
+  const diff = new Date() - start;
+  const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const idx = dayOfYear % LJ_QUOTES.length;
+  const { q, s } = LJ_QUOTES[idx];
+  document.getElementById('ljQuote').textContent = q;
+  document.getElementById('ljSong').textContent = s;
+}
+
+// ─── CONFIG ────────────────────────────────────────────────────────────────────
+const GROUPS = [
+  {
+    id: 'morning',
+    label: '☀️  Morning',
+    items: [
+      { id: 'meditation_am', name: 'Morning Meditation', desc: '10–20 min — set the tone for the day', icon: '🧘' }
+    ]
+  },
+  {
+    id: 'supplements',
+    label: '💊  Supplements',
+    items: [
+      { id: 'creatine',      name: 'Creatine',             desc: '5g with water',            icon: '⚡' },
+      { id: 'multivitamins', name: 'Multivitamins',        desc: 'Daily essentials',         icon: '🌈' },
+      { id: 'fish_oil',      name: 'Fish Oil',             desc: 'Omega-3 fatty acids',      icon: '🐟' },
+      { id: 'cholesterol',   name: 'Cholesterol Gummies',  desc: 'Heart & lipid support',    icon: '🫀' },
+      { id: 'magnesium',     name: 'Magnesium',            desc: 'Rest, recovery & calm',    icon: '🪨' }
+    ]
+  },
+  {
+    id: 'hydration',
+    label: '💧  Hydration',
+    items: [
+      { id: 'water_1', name: 'Owala — Bottle 1', desc: 'Full serving of water', icon: '🫗', water: true },
+      { id: 'water_2', name: 'Owala — Bottle 2', desc: 'Full serving of water', icon: '🫗', water: true },
+      { id: 'water_3', name: 'Owala — Bottle 3', desc: 'Full serving of water', icon: '🫗', water: true }
+    ]
+  },
+  {
+    id: 'evening',
+    label: '🌙  Evening',
+    items: [
+      { id: 'meditation_pm', name: 'Evening Meditation', desc: 'Wind down — 10 min before bed', icon: '🌙' }
+    ]
+  }
+];
+
+const ALL = GROUPS.flatMap(g => g.items);
+const TOTAL = ALL.length;
+const CIRC = 2 * Math.PI * 66; // 414.69
+
+const SCHEDULE = [
+  { h: 7,  m: 30, title: '🌅 Morning ritual',   body: 'Time for your morning meditation.' },
+  { h: 9,  m: 0,  title: '💊 Supplements',       body: 'Take your daily supplements.' },
+  { h: 12, m: 0,  title: '💧 Stay hydrated',     body: 'First Owala bottle of the day.' },
+  { h: 15, m: 0,  title: '💧 Hydration check',   body: 'Second bottle — keep it up.' },
+  { h: 18, m: 0,  title: '💧 Water reminder',    body: 'Third bottle before the evening.' },
+  { h: 21, m: 0,  title: '🌙 Evening ritual',    body: 'Wind down with your evening meditation.' }
+];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+function today() {
+  return new Date().toLocaleDateString('en-CA');
+}
+
+function defaultState() {
+  return { date: today(), checked: {}, streak: 0, best: 0, history: {} };
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('rituals_v3');
+    if (!raw) return defaultState();
+    return { ...defaultState(), ...JSON.parse(raw) };
+  } catch { return defaultState(); }
+}
+
+function save() {
+  localStorage.setItem('rituals_v3', JSON.stringify(state));
+}
+
+let state = load();
+
+// Day rollover
+if (state.date !== today()) {
+  const allDone = ALL.every(r => state.checked[r.id]);
+  state.history[state.date] = allDone;
+  if (allDone) {
+    state.streak++;
+    if (state.streak > state.best) state.best = state.streak;
+  } else {
+    // Check if yesterday was missed (gap resets streak)
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = yesterday.toLocaleDateString('en-CA');
+    if (state.history[yStr] === false || state.history[yStr] === undefined) {
+      state.streak = 0;
+    }
+  }
+  state.date = today();
+  state.checked = {};
+  save();
+}
+
+// ─── RENDER ────────────────────────────────────────────────────────────────────
+function renderAll() {
+  document.getElementById('groups').innerHTML = GROUPS.map(group => `
+    <div class="group">
+      <div class="group-lbl">${group.label}</div>
+      <div class="group-card">
+        ${group.items.map(item => {
+          const done = !!state.checked[item.id];
+          return `<div class="item${done ? ' done' : ''}${item.water ? ' water' : ''}" data-id="${item.id}">
+            <span class="item-icon">${item.icon}</span>
+            <div class="item-info">
+              <div class="item-name">${item.name}</div>
+              <div class="item-desc">${item.desc}</div>
+            </div>
+            <div class="check">
+              <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+                <path d="M1 4.5L4 7.5L10 1.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.item').forEach(el => {
+    el.addEventListener('click', () => toggle(el.dataset.id, el));
+  });
+}
+
+function updateStats() {
+  const done = ALL.filter(r => state.checked[r.id]).length;
+  const pct = Math.round((done / TOTAL) * 100);
+  const offset = CIRC * (1 - done / TOTAL);
+
+  document.getElementById('ringFill').style.strokeDashoffset = offset;
+  document.getElementById('ringPct').textContent = pct + '%';
+  document.getElementById('streakVal').textContent = state.streak > 0 ? `${state.streak} 🔥` : '0';
+  document.getElementById('bestVal').textContent = state.best;
+
+  const banner = document.getElementById('banner');
+  if (done === TOTAL) banner.classList.add('show');
+  else banner.classList.remove('show');
+}
+
+function toggle(id, el) {
+  state.checked[id] = !state.checked[id];
+  save();
+
+  if (state.checked[id]) {
+    el.classList.add('done', 'pop');
+    setTimeout(() => el.classList.remove('pop'), 350);
+  } else {
+    el.classList.remove('done');
+  }
+
+  updateStats();
+}
+
+// ─── HEADER ────────────────────────────────────────────────────────────────────
+function updateHeader() {
+  const now = new Date();
+  const day = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('dateLabel').textContent = day;
+
+  const h = now.getHours();
+  let g = 'Your daily wellness practice';
+  if (h >= 5  && h < 12)  g = 'Good morning. Begin with intention.';
+  else if (h >= 12 && h < 17) g = 'Good afternoon. Keep the momentum.';
+  else if (h >= 17 && h < 21) g = 'Good evening. Finish what you started.';
+  else                         g = 'Winding down. Don\'t forget your evening ritual.';
+  document.getElementById('greeting').textContent = g;
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────────────────────
+function updateNotifUI() {
+  const sub   = document.getElementById('notifSub');
+  const badge = document.getElementById('notifBadge');
+
+  if (!('Notification' in window)) {
+    sub.textContent = 'Not supported in this browser';
+    badge.textContent = 'N/A';
+    return;
+  }
+
+  if (Notification.permission === 'granted') {
+    sub.textContent = '6 daily check-ins scheduled';
+    badge.textContent = 'On ✓';
+    badge.style.cssText = 'background:var(--sage-bg);color:var(--sage)';
+  } else if (Notification.permission === 'denied') {
+    sub.textContent = 'Blocked — enable in browser settings';
+    badge.textContent = 'Blocked';
+  } else {
+    sub.textContent = 'Enable to get nudged throughout the day';
+    badge.textContent = 'Enable';
+  }
+}
+
+async function requestNotifs() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission !== 'granted') {
+    const p = await Notification.requestPermission();
+    if (p === 'granted') {
+      new Notification('🌿 Rituals', { body: 'Daily reminders are now active.' });
+      scheduleNotifs();
+    }
+  } else {
+    scheduleNotifs();
+  }
+  updateNotifUI();
+}
+
+function scheduleNotifs() {
+  const now = new Date();
+  SCHEDULE.forEach(({ h, m, title, body }) => {
+    const t = new Date(now);
+    t.setHours(h, m, 0, 0);
+    const ms = t - now;
+    if (ms > 0) {
+      setTimeout(() => {
+        if (Notification.permission === 'granted') new Notification(title, { body });
+      }, ms);
+    }
+  });
+}
+
+// ─── MIDNIGHT RESET ───────────────────────────────────────────────────────────
+function scheduleMidnightReset() {
+  const now = new Date();
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  setTimeout(() => window.location.reload(), midnight - now);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+initQuote();
+updateHeader();
+renderAll();
+updateStats();
+updateNotifUI();
+scheduleMidnightReset();
+
+if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+  scheduleNotifs();
+}
+</script>
+</body>
+</html>
